@@ -31,14 +31,14 @@ export interface PositionRecord {
 }
 
 export interface AnnouncementRecord {
-  ActivityType?: string;
-  AdvertisedTimeAtLocation?: string;
-  AdvertisedTrainIdent?: string;
-  FromLocation?: LocationData[];
-  ToLocation?: LocationData[];
-  LocationSignature?: string;
-  ProductInformation?: ProductInfo[];
-  TimeAtLocationWithSeconds?: string;
+  ActivityType: string;
+  AdvertisedTimeAtLocation: string;
+  AdvertisedTrainIdent: string;
+  FromLocation: LocationData[];
+  ToLocation: LocationData[];
+  LocationSignature: string;
+  ProductInformation: ProductInfo[];
+  TimeAtLocationWithSeconds: string;
 }
 
 export interface TrafikverketInfo {

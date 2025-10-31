@@ -1,12 +1,10 @@
-import {
+import type {
   TrafikverketResponse,
   TrafikverketResultItem,
   PositionRecord,
   AnnouncementRecord,
 } from "./types";
 
-const TRAFIKVERKET_API_URL =
-  "https://api.trafikinfo.trafikverket.se/v2/data.json";
 const TRAFIKVERKET_API_KEY = process.env.TRAFIKVERKET_API_KEY;
 
 if (!TRAFIKVERKET_API_KEY) {
@@ -65,11 +63,10 @@ export function buildAnnouncementQuery(): string {
 export async function fetchTrafikverket(
   body: string,
 ): Promise<TrafikverketResponse> {
-  const response = await fetch(TRAFIKVERKET_API_URL, {
-    method: "POST",
-    body,
-    headers,
-  });
+  const response = await fetch(
+    "https://api.trafikinfo.trafikverket.se/v2/data.json",
+    { method: "POST", body, headers },
+  );
 
   if (!response.ok) {
     throw new Error(
@@ -77,11 +74,10 @@ export async function fetchTrafikverket(
     );
   }
 
-  const data = await response.json();
-  return data as TrafikverketResponse;
+  return (await response.json()) as TrafikverketResponse;
 }
 
-export async function parseSSEStream(
+export async function parseSseStream(
   reader: any,
   onMessage: (data: any) => void,
 ): Promise<void> {
@@ -92,15 +88,13 @@ export async function parseSSEStream(
 
     buffer += new TextDecoder().decode(value);
     const lines = buffer.split("\n");
-    buffer = lines[lines.length - 1];
+    buffer = lines.at(-1) as string;
 
     for (let i = 0; i < lines.length - 1; i++) {
       const line = lines[i].trim();
       if (line.startsWith("data: ")) {
         try {
-          const jsonString = line.slice(6);
-          const data = JSON.parse(jsonString);
-          onMessage(data);
+          onMessage(JSON.parse(line.slice(6)));
         } catch (error) {
           console.error("Error parsing SSE message:", error);
         }

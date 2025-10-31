@@ -3,9 +3,9 @@ import {
   buildPositionQuery,
   buildAnnouncementQuery,
   fetchTrafikverket,
-  parseSSEStream,
+  parseSseStream,
 } from "./trafikverket";
-import {
+import type {
   TrafikverketResponse,
   TrafikverketResultItem,
   PositionRecord,
@@ -16,7 +16,7 @@ export async function connectPosition(): Promise<void> {
   try {
     console.info("🚂 Connecting to Trafikverket TrainPosition stream...");
     const result = await fetchTrafikverket(buildPositionQuery());
-    const sseUrl = result?.RESPONSE?.RESULT?.[0]?.INFO?.SSEURL;
+    const sseUrl = result.RESPONSE.RESULT[0].INFO.SSEURL;
 
     if (!sseUrl) {
       throw new Error("No SSE URL returned from Trafikverket");
@@ -36,9 +36,9 @@ export async function connectPosition(): Promise<void> {
     const reader = response.body.getReader() as any;
     console.info("✅ Position stream connected");
 
-    await parseSSEStream(reader, (data: TrafikverketResponse) => {
+    await parseSseStream(reader, (data: TrafikverketResponse) => {
       try {
-        if (data.RESPONSE?.RESULT) {
+        if (data.RESPONSE.RESULT) {
           data.RESPONSE.RESULT.forEach((resultItem: TrafikverketResultItem) => {
             if (resultItem.TrainPosition) {
               console.info(`${resultItem.TrainPosition.length} positions`);
@@ -61,7 +61,7 @@ export async function connectAnnouncement(): Promise<void> {
   try {
     console.info("📢 Connecting to Trafikverket TrainAnnouncement stream...");
     const result = await fetchTrafikverket(buildAnnouncementQuery());
-    const sseUrl = result?.RESPONSE?.RESULT?.[0]?.INFO?.SSEURL;
+    const sseUrl = result.RESPONSE.RESULT[0].INFO.SSEURL;
 
     if (!sseUrl) {
       throw new Error("No SSE URL returned from Trafikverket");
@@ -81,9 +81,9 @@ export async function connectAnnouncement(): Promise<void> {
     const reader = response.body.getReader() as any;
     console.info("✅ Announcement stream connected");
 
-    await parseSSEStream(reader, (data: TrafikverketResponse) => {
+    await parseSseStream(reader, (data: TrafikverketResponse) => {
       try {
-        if (data.RESPONSE?.RESULT) {
+        if (data.RESPONSE.RESULT) {
           data.RESPONSE.RESULT.forEach((resultItem: TrafikverketResultItem) => {
             if (resultItem.TrainAnnouncement) {
               console.info(

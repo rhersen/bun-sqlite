@@ -1,5 +1,5 @@
 import { Database } from "bun:sqlite";
-import { PositionRecord, AnnouncementRecord } from "./types";
+import type { PositionRecord, AnnouncementRecord } from "./types";
 
 export const db = new Database("sse-data.db");
 
@@ -62,13 +62,10 @@ export function initializeDatabase(): void {
   `);
 }
 
-function parseWKTPoint(wkt: string): { x: number; y: number } | null {
+function parseWktPoint(wkt: string): { x: number; y: number } | null {
   if (!wkt) return null;
   const match = wkt.match(/POINT\s*\(\s*([\d.-]+)\s+([\d.-]+)\s*\)/);
-  if (match) {
-    return { x: parseFloat(match[1]), y: parseFloat(match[2]) };
-  }
-  return null;
+  return match ? { x: parseFloat(match[1]), y: parseFloat(match[2]) } : null;
 }
 
 export function savePosition(position: PositionRecord): void {
@@ -90,8 +87,8 @@ export function savePosition(position: PositionRecord): void {
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
 
-  const wgs84 = parseWKTPoint(position.Position.WGS84 || "");
-  const sweref = parseWKTPoint(position.Position.SWEREF99TM || "");
+  const wgs84 = parseWktPoint(position.Position.WGS84 || "");
+  const sweref = parseWktPoint(position.Position.SWEREF99TM || "");
   const now = Date.now();
 
   stmt.run(
@@ -129,9 +126,9 @@ export function saveAnnouncement(announcement: AnnouncementRecord): void {
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
 
-  const fromLoc = announcement.FromLocation?.[0];
-  const toLoc = announcement.ToLocation?.[0];
-  const productInfo = announcement.ProductInformation?.[0];
+  const fromLoc = announcement.FromLocation[0];
+  const toLoc = announcement.ToLocation[0];
+  const productInfo = announcement.ProductInformation[0];
   const now = Date.now();
 
   stmt.run(
@@ -196,13 +193,4 @@ export function cleanup(hoursToKeep: number = 20): {
     positions: posResult.changes,
     announcements: annResult.changes,
   };
-}
-
-function getStats(): { positions: number; announcements: number } {
-  const pos = (db.query(`SELECT COUNT(*) as count FROM positions`).get() as any)
-    .count;
-  const ann = (
-    db.query(`SELECT COUNT(*) as count FROM announcements`).get() as any
-  ).count;
-  return { positions: pos, announcements: ann };
 }
