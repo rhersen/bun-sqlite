@@ -1,0 +1,21 @@
+{
+  "name": "bun-sqlite",
+  "version": "1.0.0",
+  "author": "",
+  "main": "index.ts",
+  "description": "SQLite database for storing SSE stream data",
+  "keywords": [
+    "sse",
+    "sqlite",
+    "bun"
+  ],
+  "license": "MIT",
+  "scripts": {
+    "dev": "bun run index.ts",
+    "start": "bun index.ts"
+  },
+  "type": "module",
+  "dependencies": {
+    "bun-types": "^1.3.1"
+  }
+}
