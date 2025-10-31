@@ -147,7 +147,10 @@ export function saveAnnouncement(announcement: AnnouncementRecord): void {
   );
 }
 
-function getRecentPositions(trainNumber: string, hoursBack: number = 1): any[] {
+export function getRecentPositions(
+  trainNumber: string,
+  hoursBack: number = 1,
+): any[] {
   const cutoff = Date.now() - hoursBack * 60 * 60 * 1000;
   return db
     .query(
@@ -160,7 +163,7 @@ function getRecentPositions(trainNumber: string, hoursBack: number = 1): any[] {
     .all(trainNumber, cutoff) as any[];
 }
 
-function getRecentAnnouncements(
+export function getRecentAnnouncements(
   trainIdent: string,
   hoursBack: number = 1,
 ): any[] {
@@ -193,4 +196,13 @@ export function cleanup(hoursToKeep: number = 20): {
     positions: posResult.changes,
     announcements: annResult.changes,
   };
+}
+
+export function getStats(): { positions: number; announcements: number } {
+  const pos = (db.query(`SELECT COUNT(*) as count FROM positions`).get() as any)
+    .count;
+  const ann = (
+    db.query(`SELECT COUNT(*) as count FROM announcements`).get() as any
+  ).count;
+  return { positions: pos, announcements: ann };
 }

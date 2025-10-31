@@ -12,7 +12,9 @@
   "license": "MIT",
   "scripts": {
     "dev": "bun run index.ts",
-    "start": "bun index.ts"
+    "start": "bun index.ts",
+    "api": "bun run api.ts",
+    "api:dev": "bun --watch api.ts"
   },
   "type": "module",
   "dependencies": {
